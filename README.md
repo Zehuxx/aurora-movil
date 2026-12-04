@@ -45,8 +45,14 @@ El proveedor solo funciona con `http://`. Si la app se abre por `https://`, Safa
    - **Type:** `CNAME`
    - **Name:** `tv`
    - **Target:** `zehuxx.github.io`
-   - **Proxy status:** **DNS only** (nube gris)
-4. Espera unos minutos y abre **http://tv.pistomio.com** en Safari.
+   - **Proxy status:** **Proxied** (nube naranja)
+4. **Cloudflare → Rules → Redirect Rule.** Safari en iOS fuerza `https` cuando el sitio tiene certificado, así que hay que mandarlo de vuelta a `http`:
+   - **Expresión:** `(http.host eq "tv.pistomio.com" and ssl)`
+   - **Type:** Dynamic
+   - **URL:** `concat("http://tv.pistomio.com", http.request.uri.path)`
+   - **Código:** 302, marcando *Preserve query string*
+   - Opcional: una *Configuration Rule* para `tv.pistomio.com` con *SSL: Off* y *Automatic HTTPS Rewrites: Off*.
+5. Espera unos minutos y abre **http://tv.pistomio.com** en Safari.
 5. **Instalar en el iPhone:** en Safari, toca **Compartir → Agregar a pantalla de inicio**. Se abre a pantalla completa, como una app.
 
 ## Probar en la PC

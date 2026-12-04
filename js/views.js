@@ -16,7 +16,7 @@ function favToast(on) { U.toast(on ? 'Añadido a favoritos' : 'Quitado de favori
    Algunos ".mkv" son en realidad MP4 y se reproducen igual: lo decide el reproductor al tocar Reproducir. */
 function fmtTag(ext) {
   if (!ext) return '';
-  var e = String(ext).toUpperCase(), ok = !/^(MKV|AVI)$/.test(e);
+  var e = String(ext).toUpperCase(), ok = /^(MP4|M4V|MOV)$/.test(e);
   return '<span class="tag fmt ' + (ok ? 'ok' : 'no') + '">' + U.esc(e) + '</span>';
 }
 

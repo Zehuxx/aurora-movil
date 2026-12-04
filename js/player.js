@@ -55,7 +55,9 @@ var Player = {
     this.setState('loading');
     this.loadStart = Date.now();
     /* formatos que Safari no abre (MKV, AVI): si fallan, se ofrecen alternativas en vez de reintentar */
-    this.isMkvUrl = !this.opts.live && /\.(mkv|avi)(\?|$)/i.test(url.split('#')[0]);
+    /* Formatos de película/serie que Safari no reproduce como archivo: MKV, AVI (DivX/Xvid), TS suelto y otros antiguos.
+       (La TV en vivo en .ts/.m3u8 no entra aquí: se reproduce por HLS.) */
+    this.isMkvUrl = !this.opts.live && /\.(mkv|avi|ts|wmv|flv|mpg|mpeg|divx|xvid|3gp)(\?|$)/i.test(url.split('#')[0]);
     this.hasPlayed = false;
     clearTimeout(this.mkvTimer);
     this.detectMkv(url).then(function (kind) {
@@ -71,7 +73,8 @@ var Player = {
   /* ¿Es realmente un MKV? Se mira la firma del archivo (no el nombre).
      Devuelve 'mkv', 'other' (otro formato) o 'blocked' (no se puede leer por CORS o red). */
   detectMkv: function (url) {
-    if (!this.isMkvUrl || /\.avi(\?|$)/i.test(url.split('#')[0])) return Promise.resolve('other');
+    /* solo los .mkv pueden ser en realidad MP4 disfrazados o convertirse en el teléfono */
+    if (!this.isMkvUrl || !/\.mkv(\?|$)/i.test(url.split('#')[0])) return Promise.resolve('other');
     return new Promise(function (resolve) {
       var x = new XMLHttpRequest();
       x.open('GET', url, true);

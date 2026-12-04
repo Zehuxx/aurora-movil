@@ -149,6 +149,8 @@ img.broken { display: none !important; }
 .detail-title { font-size: 28px; font-weight: 800; letter-spacing: -.4px; line-height: 1.1; }
 .detail-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; color: var(--muted); font-size: 14px; margin: 8px 0 16px; align-items: center; }
 .tag { border: 1px solid rgba(255,255,255,.3); border-radius: 6px; padding: 1px 7px; font-size: 12px; font-weight: 700; color: #ddd; }
+.tag.fmt.ok { border-color: rgba(48, 209, 88, .6); color: #30d158; }
+.tag.fmt.no { border-color: rgba(255, 159, 10, .6); color: #ff9f0a; }
 .detail-plot { color: #d0d0d8; font-size: 15px; line-height: 1.5; margin-top: 16px; }
 .detail-extra { color: var(--muted); font-size: 13px; margin-top: 10px; }
 .detail-extra b { color: var(--text); }

@@ -12,6 +12,13 @@ function bindBack(el) {
 }
 function favToast(on) { U.toast(on ? 'Añadido a favoritos' : 'Quitado de favoritos'); }
 
+/* Etiqueta de formato: verde si Safari lo reproduce, ámbar si no (MKV/AVI) */
+function fmtTag(ext) {
+  if (!ext) return '';
+  var e = String(ext).toUpperCase(), ok = !/^(MKV|AVI)$/.test(e);
+  return '<span class="tag fmt ' + (ok ? 'ok' : 'no') + '">' + U.esc(e) + (ok ? '' : ' · abre en VLC') + '</span>';
+}
+
 /* ============================ PERFILES ============================ */
 function ProfilesView() {
   this.el = U.el('div', 'view');
@@ -287,7 +294,7 @@ MovieView.prototype.render = function () {
   this.el.innerHTML = '<div class="scroll">' + navbar('', { clear: true }) +
     '<div class="detail-top"><div class="hero-img' + (inf.backdrop || it.backdrop ? '' : ' blur') + '"' + (img ? ' style="background-image:url(&quot;' + U.esc(img) + '&quot;)"' : '') + '></div><div class="hero-shade"></div></div>' +
     '<div class="detail-body"><div class="detail-title">' + U.esc(it.name) + '</div><div class="detail-meta">' +
-    [inf.year || it.year, rating && rating !== '0.0' ? '<span class="tag">★ ' + U.esc(rating) + '</span>' : '', inf.duration ? U.fmtDuration(inf.duration) : '', inf.genre ? U.esc(inf.genre) : ''].filter(Boolean).join(' · ') + '</div>' +
+    [inf.year || it.year, rating && rating !== '0.0' ? '<span class="tag">★ ' + U.esc(rating) + '</span>' : '', inf.duration ? U.fmtDuration(inf.duration) : '', inf.genre ? U.esc(inf.genre) : '', fmtTag(it.ext)].filter(Boolean).join(' · ') + '</div>' +
     '<div class="btn-row">' + (r ? '<button class="btn primary" data-a="resume">' + U.icon('play') + 'Reanudar ' + U.fmtTime(r.pos) + '</button><button class="btn" data-a="start">' + U.icon('restart') + 'Inicio</button>'
       : '<button class="btn primary" data-a="start">' + U.icon('play') + 'Reproducir</button>') +
     '<button class="btn" data-a="fav" style="flex:0 0 52px;padding:0">' + U.icon(fav ? 'heartFill' : 'heart') + '</button></div>' +
@@ -366,7 +373,7 @@ SeriesView.prototype.render = function () {
     n.innerHTML = '<div class="ep-art"><div class="fb" style="--h:' + U.hue(ep.name) + '"></div>' + (pic ? '<img loading="lazy" src="' + U.esc(pic) + '" alt="">' : '') +
       (r ? '<div class="prog"><i style="width:' + Math.round(r.pos / r.dur * 100) + '%"></i></div>' : '') + '</div>' +
       '<div class="ep-text"><div class="ep-title">' + ep.episode + '. ' + U.esc(ep.name) + '</div><div class="ep-plot">' + U.esc(ep.plot || '') + '</div>' +
-      (ep.dur ? '<div class="ep-dur">' + U.fmtDuration(ep.dur) + '</div>' : '') + '</div>';
+      '<div class="ep-dur">' + [ep.dur ? U.fmtDuration(ep.dur) : '', fmtTag(ep.ext)].filter(Boolean).join(' · ') + '</div></div>';
     n.addEventListener('click', function () { self.play(ep, r ? r.pos : 0); });
     eps.appendChild(n);
   });

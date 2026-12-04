@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Aurora</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aurora">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" type="image/png" href="img/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css">
+<script>
+  /* El proveedor solo tiene http: si el navegador abrió la versión https, volver a http
+     (en https Safari bloquearía el contenido del proveedor). */
+  if (location.protocol === 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    location.replace('http://' + location.host + location.pathname + location.search);
+  }
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="pv">
+  <video playsinline webkit-playsinline preload="auto"></video>
+  <div id="subs"></div>
+  <div class="spinner pv-spinner"></div>
+  <div class="pv-seek l"></div><div class="pv-seek r"></div>
+  <div class="pv-status"></div>
+  <div class="pv-ui">
+    <div class="pv-shade"></div>
+    <div class="pv-top">
+      <button class="icon-btn" data-a="close" aria-label="Cerrar"></button>
+      <div class="pv-title"><b></b><small></small></div>
+      <span class="pv-live hidden">EN VIVO</span>
+      <button class="icon-btn" data-a="pip" aria-label="Imagen en imagen"></button>
+    </div>
+    <div class="pv-center"></div>
+    <div class="pv-bottom">
+      <div class="pv-bar"><span class="pv-cur">0:00</span><input type="range" min="0" max="1000" value="0" step="1"><span class="pv-dur">0:00</span></div>
+      <div class="pv-actions"></div>
+    </div>
+  </div>
+</div>
+
+<div id="loading"><div class="spinner"></div><div class="loading-msg"></div></div>
+<div id="toast"></div>
+
+<script src="js/util.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/providers.js"></script>
+<script src="js/subtitles.js"></script>
+<script src="js/mkv.js"></script>
+<script src="js/mp4mux.js"></script>
+<script src="js/mseplayer.js"></script>
+<script src="js/player.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/views.js"></script>
+<script src="js/player-view.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Credenciales locales para probar en la PC (nunca se suben)
+.env
+.env.*
+!.env.example
+
+# Sistema y editores
+Thumbs.db
+Desktop.ini
+.DS_Store
+node_modules/
+*.log
+.vscode/
+.idea/
+.claude/

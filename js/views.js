@@ -12,11 +12,12 @@ function bindBack(el) {
 }
 function favToast(on) { U.toast(on ? 'Añadido a favoritos' : 'Quitado de favoritos'); }
 
-/* Etiqueta de formato: verde si Safari lo reproduce, ámbar si no (MKV/AVI) */
+/* Etiqueta de formato según el nombre del archivo: verde si Safari lo reproduce, ámbar si quizá no (MKV/AVI).
+   Algunos ".mkv" son en realidad MP4 y se reproducen igual: lo decide el reproductor al tocar Reproducir. */
 function fmtTag(ext) {
   if (!ext) return '';
   var e = String(ext).toUpperCase(), ok = !/^(MKV|AVI)$/.test(e);
-  return '<span class="tag fmt ' + (ok ? 'ok' : 'no') + '">' + U.esc(e) + (ok ? '' : ' · abre en VLC') + '</span>';
+  return '<span class="tag fmt ' + (ok ? 'ok' : 'no') + '">' + U.esc(e) + '</span>';
 }
 
 /* ============================ PERFILES ============================ */

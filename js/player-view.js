@@ -284,6 +284,9 @@ var PlayerView = {
     opts.push({ label: 'Abrir en VLC', sub: 'App gratis del App Store: adelanta, cambia audio y subtítulos', action: function () {
       location.href = 'vlc-x-callback://x-callback-url/stream?url=' + encodeURIComponent(url);
     } });
+    opts.push({ label: 'Instalar VLC (App Store)', sub: 'Si "Abrir en VLC" dice "dirección no válida", primero instálala', action: function () {
+      location.href = 'https://apps.apple.com/app/vlc-media-player/id650377962';
+    } });
     opts.push({ label: 'Abrir en Infuse', sub: 'Otra app gratis del App Store', action: function () {
       location.href = 'infuse://x-callback-url/play?url=' + encodeURIComponent(url);
     } });

@@ -225,7 +225,7 @@ var Player = {
     if (this.attempts >= this.maxAttempts) {
       this.setState('error');
       this.status('');
-      this.emit('onError', 'No se pudo reproducir. Revisa tu conexión o prueba otro título.');
+      this.emit('onError', 'No se pudo reproducir (' + this.explain(reason) + ').');
       return;
     }
     this.attempts++;
@@ -237,6 +237,16 @@ var Player = {
       if (self.state === 'idle') return;
       self.open(pos);
     }, [1000, 2500, 5000, 9000][this.attempts - 1] || 9000);
+  },
+
+  /* Traduce el motivo técnico a algo legible (para diagnosticar desde una captura) */
+  explain: function (reason) {
+    var m = /^video:(\d)/.exec(reason || '');
+    if (m) return { 1: 'carga cancelada', 2: 'error de red', 3: 'error al decodificar', 4: 'formato no soportado o sin acceso' }[m[1]] + ', código ' + m[1];
+    if (/timeout-carga/.test(reason)) return 'el servidor no respondió a tiempo';
+    if (/buffer-atascado|congelado/.test(reason)) return 'el video se quedó sin datos';
+    if (/^hls/.test(reason)) return 'error de transmisión HLS';
+    return reason || 'motivo desconocido';
   },
 
   watchdog: function () {

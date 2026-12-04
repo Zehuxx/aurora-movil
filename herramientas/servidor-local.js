@@ -123,6 +123,17 @@ async function diagnostico(destino, res) {
   res.end(JSON.stringify(salida, null, 1));
 }
 
+/* Analiza un video con ffprobe (si está instalado) y devuelve solo códecs y medidas, nunca la URL */
+function diagnosticoVideo(destino, res) {
+  const { execFile } = require('child_process');
+  const args = ['-v', 'error', '-user_agent', UA, '-show_entries', 'format=format_name,duration,bit_rate:stream=index,codec_type,codec_name,profile,width,height,pix_fmt,channels:stream_tags=language,title', '-of', 'json', destino];
+  execFile('ffprobe', args, { timeout: 45000, maxBuffer: 2 * 1024 * 1024 }, (err, out, errOut) => {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    if (err) return res.end(JSON.stringify({ error: String(errOut || err.message).replace(/https?:\/\/\S+/g, '[url]').slice(0, 400) }));
+    res.end(out);
+  });
+}
+
 /* ---------- Servidor ---------- */
 const servidor = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://127.0.0.1');
@@ -132,6 +143,7 @@ const servidor = http.createServer((req, res) => {
   }
   if (u.pathname === '/proxy') return proxy(u.searchParams.get('url') || '', req, res, 0);
   if (u.pathname === '/diagnostico-cors') return diagnostico(u.searchParams.get('url') || '', res);
+  if (u.pathname === '/diagnostico-video') return diagnosticoVideo(u.searchParams.get('url') || '', res);
   if (u.pathname === '/env.json') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(perfilDesdeEnv()));

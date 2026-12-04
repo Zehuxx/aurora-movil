@@ -56,6 +56,8 @@ var Player = {
     this.loadStart = Date.now();
     /* formatos que Safari no abre (MKV, AVI): si fallan, se ofrecen alternativas en vez de reintentar */
     this.isMkvUrl = !this.opts.live && /\.(mkv|avi)(\?|$)/i.test(url.split('#')[0]);
+    this.hasPlayed = false;
+    clearTimeout(this.mkvTimer);
     this.detectMkv(url).then(function (kind) {
       if (token !== self.token) return;
       /* 'mkv': se puede leer y convertir (modo compatible)
@@ -150,6 +152,13 @@ var Player = {
     }
     v.src = url;
     this.tryPlay();
+    /* Un MKV/AVI que no arranca en 10 s: Safari a veces se queda "cargando" sin dar error */
+    if (this.isMkvUrl && !this.hasPlayed) {
+      clearTimeout(this.mkvTimer);
+      this.mkvTimer = setTimeout(function () {
+        if (token === self.token && !self.hasPlayed && self.state === 'loading') self.mkvUnplayable();
+      }, 10000);
+    }
   },
 
   openMse: function (startAt) {
@@ -167,6 +176,9 @@ var Player = {
   },
 
   mkvUnplayable: function () {
+    clearTimeout(this.mkvTimer);
+    clearTimeout(this.retryTimer);
+    this.retryTimer = null;
     this.closeBackend();
     this.setState('error');
     this.emit('onMkvBlocked', this.url);
@@ -194,6 +206,8 @@ var Player = {
   },
 
   onStarted: function () {
+    this.hasPlayed = true;
+    clearTimeout(this.mkvTimer);
     this.lastProgressAt = Date.now();
     this.setState('playing');
     var self = this;
@@ -220,6 +234,8 @@ var Player = {
   fail: function (reason) {
     if (this.state === 'idle' || this.retryTimer) return;
     console.warn('Player fail:', reason);
+    /* MKV/AVI que nunca llegó a reproducirse: reintentar no sirve, se ofrecen alternativas (VLC, MP4) */
+    if (this.isMkvUrl && this.mode === 'html' && !this.hasPlayed) { this.mkvUnplayable(); return; }
     var pos = this.opts.live ? 0 : (this.lastTime / 1000 || this.opts.startAt || 0);
     this.closeBackend();
     if (this.attempts >= this.maxAttempts) {

@@ -282,7 +282,13 @@ var PlayerView = {
     var alt = it.type === 'movie' ? this.findMp4Version(it) : null;
     if (alt) opts.push({ label: 'Ver la versión MP4', sub: alt.name, action: function () { self.ctx.item = alt; self.ctx.list = [alt]; self.ctx.index = 0; self.start(0); } });
     opts.push({ label: 'Abrir en VLC', sub: 'App gratis del App Store: adelanta, cambia audio y subtítulos', action: function () {
+      location.href = 'vlc://' + url;
+    } });
+    opts.push({ label: 'Abrir en VLC (otro método)', sub: 'Si la opción anterior no abre VLC', action: function () {
       location.href = 'vlc-x-callback://x-callback-url/stream?url=' + encodeURIComponent(url);
+    } });
+    opts.push({ label: 'Copiar enlace para VLC', sub: 'En VLC: Red → Abrir transmisión de red → pegar', action: function () {
+      self.copyText(url);
     } });
     opts.push({ label: 'Instalar VLC (App Store)', sub: 'Si "Abrir en VLC" dice "dirección no válida", primero instálala', action: function () {
       location.href = 'https://apps.apple.com/app/vlc-media-player/id650377962';
@@ -292,6 +298,24 @@ var PlayerView = {
     } });
     opts.push({ label: 'Cerrar', action: function () { self.close(); } });
     Sheet.open({ title: 'No se puede reproducir aquí', subtitle: 'Este archivo es ' + ((it.ext || 'MKV').toUpperCase()) + '. Safari no lo reproduce y el servidor no permite convertirlo en el teléfono.', options: opts });
+  },
+
+  /* Copia texto al portapapeles (en http no existe navigator.clipboard: se usa un campo temporal) */
+  copyText: function (text) {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e) {}
+    if (!ok && navigator.clipboard) { navigator.clipboard.writeText(text).then(function () { U.toast('Enlace copiado'); }); return; }
+    U.toast(ok ? 'Enlace copiado. Pégalo en VLC → Red → Abrir transmisión de red' : 'No se pudo copiar el enlace');
   },
 
   /* Busca la misma película en otro formato dentro del catálogo */
